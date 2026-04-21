@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ProSports IA">
+<title>ProSports IA</title>
+<style>
+:root{
+  --bg:#07090f;--bg2:#0d1117;--bg3:#161b22;--bg4:#21262d;
+  --brd:#30363d;--grn:#238636;--gl:#3fb950;--gd:#0d1f0d;
+  --orn:#d1242f;--ol:#f78166;--gld:#e3b341;
+  --pur:#6e40c9;--blu:#388bfd;--txt:#e6edf3;--mt:#8b949e;--mt2:#c9d1d9;
+  --sat:env(safe-area-inset-top,44px);--sab:env(safe-area-inset-bottom,20px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;}
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--sat) + 8px) 16px 10px;background:var(--bg2);border-bottom:1px solid var(--brd);flex-shrink:0;}
+.hdr-l h1{font-size:16px;font-weight:700;color:var(--txt);}
+.hdr-l p{font-size:10px;color:var(--mt);margin-top:1px;}
+.badge{background:var(--bg3);border:1px solid var(--brd);border-radius:6px;padding:3px 8px;font-size:10px;font-weight:600;color:var(--gl);}
+/* BOTTOM NAV */
+.nav{display:flex;background:var(--bg2);border-top:1px solid var(--brd);flex-shrink:0;padding-bottom:var(--sab);}
+.nv{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 6px;background:none;border:none;color:var(--mt);font-size:9px;font-weight:600;cursor:pointer;border-top:2px solid transparent;transition:all .2s;}
+.nv .ico{font-size:20px;}
+.nv.ac-nba{color:#f0883e;border-top-color:#f0883e;}
+.nv.ac-ten{color:#a371f7;border-top-color:#a371f7;}
+.nv.ac-fut{color:#3fb950;border-top-color:#3fb950;}
+.nv.ac-mlb{color:#f85149;border-top-color:#f85149;}
+.nv.ac-par{color:#e3b341;border-top-color:#e3b341;}
+.nv.ac-cfg{color:#388bfd;border-top-color:#388bfd;}
+/* SCROLL AREA */
+.page{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;padding-bottom:300px;display:flex;flex-direction:column;gap:12px;}
+/* iOS keyboard scroll fix */
+.page:focus-within{padding-bottom:380px;}
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--brd);border-radius:12px;overflow:hidden;}
+.card-hdr{background:var(--bg3);padding:12px 14px;border-bottom:1px solid var(--brd);}
+.card-hdr h2{font-size:14px;font-weight:600;color:var(--txt);}
+.card-hdr p{font-size:11px;color:var(--mt);margin-top:2px;}
+.card-body{padding:14px;display:flex;flex-direction:column;gap:10px;}
+/* INPUTS */
+.lbl{font-size:11px;color:var(--mt);font-weight:500;margin-bottom:3px;}
+.inp,.sel{width:100%;padding:11px 12px;background:var(--bg3);border:1px solid var(--brd);border-radius:8px;color:var(--txt);font-size:14px;outline:none;-webkit-appearance:none;}
+.inp:focus,.sel:focus{border-color:var(--blu);}
+.inp::placeholder{color:var(--mt);}
+.txta{width:100%;padding:11px 12px;background:var(--bg3);border:1px solid var(--brd);border-radius:8px;color:var(--txt);font-size:13px;outline:none;resize:none;line-height:1.5;-webkit-user-select:text;user-select:text;}
+.txta:focus{border-color:var(--blu);}
+/* BUTTONS */
+.btn{width:100%;padding:13px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;-webkit-appearance:none;}
+.btn:active{opacity:.85;}
+.btn:disabled{opacity:.45;}
+.btn-green{background:var(--grn);color:#fff;}
+.btn-blue{background:var(--blu);color:#fff;}
+.btn-dark{background:var(--bg3);color:var(--mt2);border:1px solid var(--brd);}
+/* STATS GRID */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.sb{background:var(--bg3);border-radius:8px;padding:10px;}
+.sb h3{font-size:11px;font-weight:600;color:var(--mt2);margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sr{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.sl{font-size:10px;color:var(--mt);}
+.sv{font-size:11px;font-weight:700;}
+.g{color:#3fb950;}.a{color:#e3b341;}.r{color:#f85149;}.b{color:#388bfd;}
+/* INJURY BOX */
+.inj{background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.25);border-radius:8px;padding:10px 12px;}
+.inj-t{font-size:10px;font-weight:700;color:#ffa198;text-transform:uppercase;margin-bottom:5px;}
+.inj-r{font-size:12px;color:#ffa198;margin-bottom:2px;}
+/* ANALYSIS */
+.atxt{font-size:13px;color:var(--mt2);line-height:1.65;background:var(--bg3);border-radius:8px;padding:11px 12px;}
+/* BEST PICK */
+.bpk{border-radius:10px;padding:13px 14px;border:2px solid;}
+.bpk-l{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;}
+.bpk-v{font-size:14px;font-weight:600;color:var(--txt);line-height:1.4;}
+.bpk-c{font-size:26px;font-weight:700;margin-top:5px;}
+/* PICK CARDS */
+.psec{display:flex;flex-direction:column;gap:6px;}
+.pg{font-size:10px;font-weight:600;color:var(--mt);text-transform:uppercase;letter-spacing:.5px;padding:3px 0;}
+.pc{background:var(--bg3);border:1px solid var(--brd);border-radius:8px;padding:10px 12px;}
+.pc.hi{border-color:#238636;background:rgba(13,31,13,.5);}
+.pc.mi{border-color:#9e6a03;}
+.pt{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;}
+.pm{font-size:10px;font-weight:600;color:var(--mt);text-transform:uppercase;letter-spacing:.3px;}
+.pp{font-size:13px;font-weight:700;}
+.pv{font-size:13px;font-weight:600;color:var(--txt);margin-bottom:3px;}
+.pw{font-size:12px;color:var(--mt);line-height:1.4;}
+.cb{height:3px;background:var(--brd);border-radius:2px;margin-top:5px;}
+.cf{height:100%;border-radius:2px;}
+/* PARLAY */
+.pbox{background:linear-gradient(135deg,#0d1f0d,#111a0f);border:2px solid #238636;border-radius:12px;padding:15px;}
+.pbox-t{font-size:16px;font-weight:700;color:var(--txt);text-align:center;}
+.pbox-s{font-size:11px;color:#3fb950;text-align:center;margin-top:3px;margin-bottom:12px;}
+.prows{background:rgba(13,31,13,.5);border-radius:8px;padding:8px 12px;}
+.pr{padding:9px 0;border-bottom:1px solid #1e3020;}
+.pr:last-child{border-bottom:none;}
+.pr-t{display:flex;justify-content:space-between;align-items:center;}
+.pr-m{font-size:10px;color:var(--mt);font-weight:600;text-transform:uppercase;}
+.pr-p{font-size:13px;font-weight:700;color:#3fb950;}
+.pr-v{font-size:13px;font-weight:600;color:var(--txt);margin-top:2px;}
+.pr-w{font-size:11px;color:#56d364;margin-top:2px;line-height:1.4;}
+.pgains{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:12px;}
+.pg2{background:#0d2010;border:1px solid #1e3020;border-radius:8px;padding:8px;text-align:center;}
+.pg2-l{font-size:9px;color:#56d364;margin-bottom:2px;}
+.pg2-a{font-size:15px;font-weight:700;color:#3fb950;}
+.pfoot{font-size:10px;color:#1a7f37;text-align:center;margin-top:8px;}
+.nop{background:rgba(13,31,13,.2);border:1px solid #1e3020;border-radius:8px;padding:14px;text-align:center;color:var(--mt);font-size:13px;line-height:1.5;}
+/* RISK */
+.risk{text-align:center;padding:8px;border-radius:8px;font-size:13px;font-weight:600;}
+/* SPORT SELECTORS */
+.ssel{display:flex;flex-wrap:wrap;gap:6px;}
+.ssb{padding:7px 12px;background:var(--bg3);border:1px solid var(--brd);border-radius:20px;color:var(--mt);font-size:12px;font-weight:500;cursor:pointer;}
+.ssb.on{background:rgba(35,134,54,.2);border-color:#238636;color:#3fb950;}
+.cntrow{display:flex;gap:6px;}
+.cnb{padding:6px 13px;background:var(--bg3);border:1px solid var(--brd);border-radius:20px;color:var(--mt);font-size:12px;font-weight:600;cursor:pointer;}
+.cnb.on{background:rgba(35,134,54,.2);border-color:#238636;color:#3fb950;}
+/* LOADING */
+.ld{display:flex;flex-direction:column;align-items:center;padding:40px 20px;gap:12px;text-align:center;color:var(--mt);line-height:1.6;}
+.sp{width:28px;height:28px;border:3px solid var(--brd);border-top-color:var(--grn);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.err{padding:12px;background:#160b0b;border:1px solid #6e2525;border-radius:8px;color:#ffa198;font-size:13px;line-height:1.6;}
+/* CONFIG */
+.cfg-info{font-size:11px;color:var(--mt);line-height:1.7;background:var(--bg3);border-radius:8px;padding:12px;}
+/* CORNER ANALYSIS */
+.cbox{background:var(--bg3);border-radius:8px;padding:11px 12px;border:1px solid;}
+.cbox-t{font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:7px;}
+/* FORMA */
+.fbox{background:var(--bg3);border-radius:8px;padding:10px 12px;}
+.fbox-t{font-size:10px;font-weight:600;color:var(--mt);text-transform:uppercase;margin-bottom:6px;}
+.frow{margin-bottom:3px;}
+.frow span{font-size:11px;color:var(--mt);font-weight:600;}
+.frow b{font-size:12px;color:var(--txt);}
+.disc{text-align:center;font-size:11px;color:#484f58;padding:4px;}
+.sport-big-btn{background:var(--bg3);border:2px solid var(--brd);border-radius:12px;color:var(--mt2);padding:14px 8px;cursor:pointer;text-align:center;line-height:1.4;transition:all .2s;width:100%;}
+.sport-big-btn.on{background:rgba(35,134,54,.15);border-color:#238636;color:#3fb950;}
+.sport-big-btn:active{opacity:.8;}
+.cnt-big-btn{background:var(--bg3);border:2px solid var(--brd);border-radius:12px;color:var(--mt2);padding:12px 8px;cursor:pointer;text-align:center;line-height:1.4;transition:all .2s;width:100%;}
+.cnt-big-btn.on{background:rgba(35,134,54,.15);border-color:#238636;color:#3fb950;}
+.cnt-big-btn:active{opacity:.8;}
+/* tags */
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;}
+.tag{padding:3px 8px;border-radius:5px;font-size:10px;font-weight:600;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div class="hdr-l">
+      <h1>🏆 ProSports IA</h1>
+      <p>NBA · Tennis · Fútbol · Béisbol · Parlay 85%+</p>
+    </div>
+    <span class="badge" id="badge">v12</span>
+  </div>
+
+  <div class="page" id="page"></div>
+
+  <nav class="nav">
+    <button class="nv ac-nba" data-s="nba" onclick="go('nba')"><span class="ico">🏀</span>NBA</button>
+    <button class="nv" data-s="ten" onclick="go('ten')"><span class="ico">🎾</span>Tennis</button>
+    <button class="nv" data-s="fut" onclick="go('fut')"><span class="ico">⚽</span>Fútbol</button>
+    <button class="nv" data-s="mlb" onclick="go('mlb')"><span class="ico">⚾</span>Béisbol</button>
+    <button class="nv" data-s="par" onclick="go('par')"><span class="ico">🎰</span>Parlay</button>
+    <button class="nv" data-s="cfg" onclick="go('cfg')"><span class="ico">⚙️</span>Config</button>
+  </nav>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+// ── KEY POOL (auto-rotación para más búsquedas) ───────────────────────────────
+const KEY_POOL = [
+  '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',
+  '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',
+];
+let _keyIdx = parseInt(localStorage.getItem('kidx')||'0');
+const getKey = () => {
+  const manual = localStorage.getItem('gk');
+  if (manual) return manual;
+  return KEY_POOL[_keyIdx % KEY_POOL.length];
+};
+const rotateKey = () => {
+  _keyIdx = (_keyIdx + 1) % KEY_POOL.length;
+  localStorage.setItem('kidx', _keyIdx);
+};
+const setKey = v  => { localStorage.setItem('gk', v); updateBadge(); };
+const updateBadge = () => {
+  const b = document.getElementById('badge');
+  if (localStorage.getItem('gk')) { b.textContent='KEY✓'; b.style.color='#e3b341'; }
+  else { b.textContent='v12 ×'+KEY_POOL.length; b.style.color='#3fb950'; }
+};
+
+// League configs
+const LG = {
+  premier:     {n:'Premier League',  f:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', c:10.2, k:3.8, g:2.7},
+  laliga:      {n:'La Liga',         f:'🇪🇸', c:9.8,  k:4.2, g:2.5},
+  seriea:      {n:'Serie A',         f:'🇮🇹', c:9.5,  k:4.5, g:2.6},
+  bundesliga:  {n:'Bundesliga',      f:'🇩🇪', c:9.9,  k:3.5, g:3.0},
+  ligue1:      {n:'Ligue 1',         f:'🇫🇷', c:9.3,  k:4.0, g:2.6},
+  champions:   {n:'Champions',       f:'🏆', c:10.0,  k:3.2, g:2.9},
+  ligacol:     {n:'Liga BetPlay',    f:'🇨🇴', c:7.8,  k:4.8, g:2.3},
+  ligaarg:     {n:'Liga Argentina',  f:'🇦🇷', c:8.2,  k:5.1, g:2.5},
+  brasileirao: {n:'Brasileirão',     f:'🇧🇷', c:8.5,  k:4.6, g:2.4},
+  ligamx:      {n:'Liga MX',         f:'🇲🇽', c:8.0,  k:4.3, g:2.6},
+  libertadores:{n:'Libertadores',    f:'🏆', c:8.3,   k:4.7, g:2.4},
+  mls:         {n:'MLS',             f:'🇺🇸', c:8.6,  k:3.9, g:2.8},
+};
+
+let parlSports = new Set(['nba','ten','fut','mlb']);
+let parlN = 6;
+let cur = 'nba';
+
+document.addEventListener('DOMContentLoaded', () => {
+  updateBadge();
+  go('nba');
+  
+  // ── iOS KEYBOARD FIX ────────────────────────────────────────────────────
+  // Uses visualViewport API (best solution for iOS Safari)
+  const pg = () => document.getElementById('page');
+  
+  function scrollToFocused(){
+    const el = document.activeElement;
+    if(!el || !['INPUT','TEXTAREA','SELECT'].includes(el.tagName)) return;
+    setTimeout(()=>{
+      el.scrollIntoView({behavior:'smooth', block:'center'});
+    }, 300);
+  }
+  
+  // When keyboard shows/hides, adjust page height so all fields are reachable
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', ()=>{
+      const p = pg();
+      if(!p) return;
+      const kbHeight = window.innerHeight - window.visualViewport.height;
+      p.style.paddingBottom = (kbHeight > 100 ? kbHeight + 80 : 300) + 'px';
+      scrollToFocused();
+    });
+    window.visualViewport.addEventListener('scroll', scrollToFocused);
+  }
+  
+  document.addEventListener('focusin', e => {
+    if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){
+      setTimeout(()=>{ e.target.scrollIntoView({behavior:'smooth', block:'center'}); }, 400);
+    }
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────────────────────────────────────────
+function go(s) {
+  cur = s;
+  document.querySelectorAll('.nv').forEach(b => {
+    b.className = 'nv';
+    if (b.dataset.s === s) b.classList.add('ac-' + s);
+  });
+  const pg = document.getElementById('page');
+  const renders = {nba: pageNBA, ten: pageTEN, fut: pageFUT, mlb: pageMLB, par: pagePAR, cfg: pageCFG};
+  if (renders[s]) renders[s](pg);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// NBA PAGE
+// ─────────────────────────────────────────────────────────────────────────────
+function pageNBA(pg) {
+  pg.innerHTML = `
+  <div class="card">
+    <div class="card-hdr">
+      <h2>🏀 Análisis NBA</h2>
+      <p>Stats reales: PTS, REB, AST, Pace, NetRtg, lesionados, forma</p>
+    </div>
+    <div class="card-body">
+      <div><div class="lbl">Equipo Local</div>
+        <input class="inp" id="nh" placeholder="ej: Oklahoma City Thunder" autocomplete="off"/></div>
+      <div><div class="lbl">Equipo Visitante</div>
+        <input class="inp" id="na" placeholder="ej: Cleveland Cavaliers" autocomplete="off"/></div>
+      <div><div class="lbl">Lesionados / bajas conocidas (opcional)</div>
+        <input class="inp" id="ni" placeholder="ej: Giannis OUT, Middleton PROB" autocomplete="off"/></div>
+      <button class="btn btn-green" id="nBtn" onclick="runNBA()">🏀 Analizar Partido</button>
+    </div>
+  </div>
+  <div id="nRes"></div>`;
+}
+
+async function runNBA() {
+  const h = v('nh'), a = v('na'), inj = v('ni');
+  if (!h || !a) { alert('Escribe ambos equipos'); return; }
+  setLoading('nRes', 'Cargando stats NBA 2025-26…<br><small>Pace · NetRtg · Lesionados · Forma</small>');
+  dis('nBtn', true);
+
+  const prompt = buildNBAPrompt(h, a, inj);
+  try {
+    const raw = await callGroq(prompt, 2200);
+    const d   = parseJSON(raw);
+    if (!d) throw new Error('La IA no respondió correctamente. Intenta de nuevo.');
+    fillParlay(d, 'nba');
+    renderNBA(d, h, a);
+  } catch(e) { setErr('nRes', e.message); }
+  dis('nBtn', false);
+}
+
+function buildNBAPrompt(h, a, inj) {
+  const date = dateStr();
+  return `Eres el analista de NBA más experto. Analiza este partido REAL con estadísticas de la temporada 2025-26.
+
+PARTIDO: ${h} vs ${a} — NBA 2025-26 — ${date}
+${inj ? 'BAJAS CONFIRMADAS: ' + inj : 'Indica lesionados/bajas conocidas de ambos equipos esta temporada.'}
+
+ESTADÍSTICAS REALES que debes incluir (temporada 2025-26):
+• Record actual W-L de cada equipo
+• PTS/g promedio de cada equipo
+• REB/g promedio de cada equipo  
+• AST/g promedio de cada equipo
+• Pace (posesiones/48min) — CRÍTICO para Over/Under
+• NetRating, OffRating, DefRating de cada equipo
+• Últimos 5-7 resultados (forma reciente con marcadores si posible)
+• ¿Back-to-back? (jugaron ayer)
+• Lesionados stars confirmados de cada equipo
+• Head-to-head de esta temporada
+• ¿El local juega en casa por varios días seguidos o viene de viaje?
+
+REGLAS PARA CALCULAR CONFIANZA:
+Total Over: Pace combinado >100 + ambos >110pts/g + sin stars lesionados → 83-88%
+Total Under: DefRtg ambos <108 + Pace <97 + sin ofensivas stars → 82-87%
+Ganador: NetRtg diff >8 → 85-90%. Diff >5 → 80-84%. Diff <3 → máx 70%
+Rebotes: usa REB/g real ±1.5 para línea. Conf=75% si datos claros
+Si star lesionado del favorito → baja confianza 12-15%
+parlay_picks: SOLO picks con conf ≥83%. Si no hay → []
+
+Responde SOLO con JSON válido (sin texto extra ni markdown):
+{"record_h":"W-L","record_a":"W-L","pts_h":0.0,"pts_a":0.0,"reb_h":0.0,"reb_a":0.0,"ast_h":0.0,"ast_a":0.0,"pace_h":0.0,"pace_a":0.0,"net_h":0.0,"net_a":0.0,"off_h":0.0,"off_a":0.0,"def_h":0.0,"def_a":0.0,"forma_h":"G-P-G-G-P","forma_a":"G-G-P-P-G","lesion_h":"ninguno / nombres","lesion_a":"ninguno / nombres","b2b":"ninguno/local/visitante/ambos","h2h":"X-X esta temporada","linea":0.0,"analisis":"análisis real detallado con stats","ganador":{"pick":"${h} gana","conf":78,"why":"NetRtg +X.X, forma G-G-G"},"total":{"pick":"Over X.5","conf":76,"why":"pace X.X+X.X=X.X, línea X.X"},"handicap":{"pick":"${h} -X.5","conf":70,"why":"diferencia NetRtg"},"dop":{"pick":"${h} o Empate","conf":81,"why":"favorito claro"},"q1":{"pick":"${h} gana 1Q","conf":67,"why":"arranca bien"},"q1pts":{"pick":"Over X.5 1Q","conf":64,"why":"pace alto"},"reb_h":{"pick":"Over X.5 reb","conf":73,"why":"${h} promedia X.X reb/g"},"reb_a":{"pick":"Over X.5 reb","conf":73,"why":"${a} promedia X.X reb/g"},"ast_h":{"pick":"Over X.5 ast","conf":69,"why":"${h} promedia X.X ast/g"},"ast_a":{"pick":"Over X.5 ast","conf":69,"why":"${a} promedia X.X ast/g"},"parlay_picks":[],"mejor":"descripción del mejor pick con número","riesgo":"BAJO"}`;
+}
+
+function renderNBA(d, h, a) {
+  const hn = lastWord(h), an = lastWord(a);
+  const rc = riskColor(d.riesgo);
+  const hasLoss = (d.lesion_h && d.lesion_h !== 'ninguno') || (d.lesion_a && d.lesion_a !== 'ninguno');
+  set('nRes', `
+  <div class="card">
+    <div class="card-hdr"><h2>🏀 ${h}</h2><p style="color:#3fb950">vs ${a} · NBA 2025-26</p></div>
+    <div class="card-body">
+      <div class="sg">
+        <div class="sb"><h3>🏀 ${hn}</h3>
+          ${sr('Record', d.record_h, 'b')}${sr('Pts/g', d.pts_h, +d.pts_h>115?'g':'a')}${sr('Reb/g', d.reb_h)}${sr('Ast/g', d.ast_h)}${sr('Pace', d.pace_h)}
+          ${sr('NetRtg', d.net_h, +d.net_h>3?'g':+d.net_h>-3?'a':'r')}${sr('Off/Def', `${d.off_h||'–'}/${d.def_h||'–'}`)}</div>
+        <div class="sb"><h3>🏀 ${an}</h3>
+          ${sr('Record', d.record_a, 'b')}${sr('Pts/g', d.pts_a, +d.pts_a>115?'g':'a')}${sr('Reb/g', d.reb_a)}${sr('Ast/g', d.ast_a)}${sr('Pace', d.pace_a)}
+          ${sr('NetRtg', d.net_a, +d.net_a>3?'g':+d.net_a>-3?'a':'r')}${sr('Off/Def', `${d.off_a||'–'}/${d.def_a||'–'}`)}</div>
+      </div>
+      <div class="sg">
+        <div class="sb"><h3>Forma ${hn}</h3><div style="font-size:12px;color:var(--txt);font-weight:600;margin-top:3px">${d.forma_h||'–'}</div></div>
+        <div class="sb"><h3>Forma ${an}</h3><div style="font-size:12px;color:var(--txt);font-weight:600;margin-top:3px">${d.forma_a||'–'}</div></div>
+      </div>
+      ${hasLoss ? `<div class="inj"><div class="inj-t">🏥 Bajas confirmadas</div>
+        ${d.lesion_h&&d.lesion_h!=='ninguno'?`<div class="inj-r">❌ <b>${hn}:</b> ${d.lesion_h}</div>`:''}
+        ${d.lesion_a&&d.lesion_a!=='ninguno'?`<div class="inj-r">❌ <b>${an}:</b> ${d.lesion_a}</div>`:''}
+      </div>` : ''}
+      <div class="tag-row">
+        ${d.linea?`<span class="tag" style="background:#161b22;color:#8b949e">📊 Línea: ${d.linea} pts</span>`:''}
+        ${d.b2b&&d.b2b!=='ninguno'?`<span class="tag" style="background:rgba(248,81,73,.12);color:#ffa198">🔄 B2B: ${d.b2b}</span>`:''}
+        ${d.h2h?`<span class="tag" style="background:#161b22;color:#388bfd">H2H: ${d.h2h}</span>`:''}
+      </div>
+      <div class="atxt">${d.analisis||'–'}</div>
+      ${bestPick(d)}
+      <div class="psec">
+        <div class="pg">⚽ Resultado</div>
+        ${pk('🏆','Ganador',d.ganador)}${pk('📊','Total Puntos',d.total)}${pk('➕','Handicap',d.handicap)}${pk('🔄','Doble Oport.',d.dop)}
+        <div class="pg">⏱ 1er Cuarto</div>
+        ${pk('⏱️','Ganador 1Q',d.q1)}${pk('📈','Pts 1Q',d.q1pts)}
+        <div class="pg">📋 Stats</div>
+        ${pk('💪',`Rebotes ${hn}`,d.reb_h)}${pk('💪',`Rebotes ${an}`,d.reb_a)}
+        ${pk('🎯',`Asist. ${hn}`,d.ast_h)}${pk('🎯',`Asist. ${an}`,d.ast_a)}
+      </div>
+      <div class="risk" style="background:${rc}18;color:${rc};border:1px solid ${rc}33">Riesgo: ${d.riesgo||'MEDIO'}</div>
+      ${parlayBox(d.parlay_picks)}
+      <div class="disc">⚠ Solo orientativo. Juega responsablemente.</div>
+    </div>
+  </div>`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TENNIS PAGE
+// ─────────────────────────────────────────────────────────────────────────────
+function pageTEN(pg) {
+  pg.innerHTML = `
+  <div class="card">
+    <div class="card-hdr"><h2>🎾 Análisis Tennis</h2><p>Ranking ATP/WTA · H2H · Superficie · Aces · Forma</p></div>
+    <div class="card-body">
+      <div><div class="lbl">Tour</div>
+        <select class="sel" id="tt">
+          <option value="atp">🎾 ATP Tour</option>
+          <option value="wta">👩 WTA Tour</option>
+          <option value="gs">🏆 Grand Slam</option>
+          <option value="m1k">⭐ Masters 1000</option>
+        </select></div>
+      <div><div class="lbl">Jugador 1 (ej: Sinner, Alcaraz, Rublev, Djokovic)</div>
+        <input class="inp" id="th" placeholder="ej: Jannik Sinner" autocomplete="off"/></div>
+      <div><div class="lbl">Jugador 2 (ej: Zverev, Fils, Medvedev, Fritz)</div>
+        <input class="inp" id="ta" placeholder="ej: Alexander Zverev" autocomplete="off"/></div>
+      <div><div class="lbl">Torneo (opcional, ej: Monte Carlo, Madrid, Roma)</div>
+        <input class="inp" id="ttrn" placeholder="ej: Roland Garros" autocomplete="off"/></div>
+      <button class="btn btn-green" id="tBtn" onclick="runTEN()">🎾 Analizar Partido</button>
+    </div>
+  </div>
+  <div id="tRes"></div>`;
+}
+
+async function runTEN() {
+  const h = v('th'), a = v('ta'), tour = v('tt'), trn = v('ttrn');
+  if (!h || !a) { alert('Escribe ambos jugadores'); return; }
+  setLoading('tRes', 'Buscando ranking ATP/WTA y estadísticas…<br><small>H2H · Superficie · Aces · Forma</small>');
+  dis('tBtn', true);
+  const tname = {atp:'ATP Tour',wta:'WTA Tour',gs:'Grand Slam',m1k:'Masters 1000'}[tour]||'ATP';
+  const prompt = `Eres el mejor analista de tenis. Analiza este partido REAL con datos actuales 2025.
+
+PARTIDO: ${h} vs ${a} — ${tname} — ${dateStr()}
+${trn?'TORNEO: '+trn:'Identifica el torneo ATP/WTA más activo ahora mismo.'}
+
+DATOS REALES que debes proporcionar:
+• Ranking actual ATP/WTA de ${h} (número exacto)
+• Ranking actual ATP/WTA de ${a} (número exacto)
+• Head-to-head histórico total
+• H2H en esta superficie específica
+• Superficie del torneo
+• Forma de ${h}: últimos 7 partidos con marcadores si posible
+• Forma de ${a}: últimos 7 partidos
+• % 1er servicio promedio de cada uno
+• Aces/partido promedio en esta superficie
+• Dobles faltas promedio/partido
+• Títulos ganados en esta superficie (carrera)
+• ¿Molestia física conocida actualmente?
+
+CONFIANZA:
+Top10 vs Top50+: 86-91%
+Top20 vs Top60+: 82-87%
+Top15 vs Top25: 73-78%
+Ranking similar ±10: máx 68%
+H2H muy favorable +3: +5% extra
+Molestia física conocida: −12%
+parlay_picks: SOLO picks ≥82%, máx 3. Si no hay → []
+
+Responde SOLO con JSON válido:
+{"rank_h":"#X","rank_a":"#X","sup":"Arcilla","torneo":"${trn||'torneo activo'}","h2h_tot":"X-X","h2h_sup":"X-X en arcilla","forma_h":"W6-3 L3-6 6-4 vs…","forma_a":"…","serv_h":"68% 1er serv, 6.2 aces/p","serv_a":"65%, 4.1 aces/p","df_h":"2.1 df/p","df_a":"2.8 df/p","titulos_h":"5 títulos en arcilla","titulos_a":"2 títulos en arcilla","fisico":"ninguno / descripción","analisis":"análisis completo real","ganador":{"pick":"${h} gana","conf":80,"why":"top X vs top X, h2h X-X a favor"},"hsets":{"pick":"${h} -1.5 sets","conf":74,"why":"nivel superior en arcilla"},"sets":{"pick":"Under 2.5 sets","conf":69,"why":"favorito claro gana 2-0"},"games":{"pick":"Over 20.5 games","conf":66,"why":"ambos de fondo, rallies largos"},"g1s":{"pick":"Over 10.5 games set 1","conf":64,"why":"primer set muy disputado"},"set1":{"pick":"${h} gana set 1","conf":70,"why":"arranca mejor"},"aces":{"pick":"Over 6.5 aces ${h}","conf":63,"why":"promedia X aces en arcilla"},"df":{"pick":"Under 4.5 df total","conf":61,"why":"ambos sirven bien"},"parlay_picks":[],"mejor":"mejor pick con dato real","riesgo":"BAJO"}`;
+
+  try {
+    const raw = await callGroq(prompt, 2000);
+    const d = parseJSON(raw);
+    if (!d) throw new Error('La IA no respondió correctamente. Intenta de nuevo.');
+    fillParlay(d, 'ten');
+    renderTEN(d, h, a);
+  } catch(e) { setErr('tRes', e.message); }
+  dis('tBtn', false);
+}
+
+function renderTEN(d, h, a) {
+  const hn = lastWord(h), an = lastWord(a);
+  const rc = riskColor(d.riesgo);
+  set('tRes', `
+  <div class="card">
+    <div class="card-hdr"><h2>🎾 ${h} vs ${a}</h2><p style="color:#a371f7">${d.torneo||'ATP/WTA'} · ${d.sup||'–'}</p></div>
+    <div class="card-body">
+      <div class="sg">
+        <div class="sb"><h3>🎾 ${hn}</h3>
+          ${sr('Ranking', d.rank_h, 'g')}${sr('1er Serv.', d.serv_h)}${sr('Df/partido', d.df_h)}${sr('Títulos sup.', d.titulos_h, 'a')}
+          <div style="margin-top:4px">${sr('Forma', d.forma_h, 'b')}</div></div>
+        <div class="sb"><h3>🎾 ${an}</h3>
+          ${sr('Ranking', d.rank_a, 'g')}${sr('1er Serv.', d.serv_a)}${sr('Df/partido', d.df_a)}${sr('Títulos sup.', d.titulos_a, 'a')}
+          <div style="margin-top:4px">${sr('Forma', d.forma_a, 'b')}</div></div>
+      </div>
+      <div class="tag-row">
+        <span class="tag" style="background:#1a1030;color:#a371f7">🏟 ${d.sup||'–'}</span>
+        <span class="tag" style="background:#0d1f0d;color:#3fb950">H2H total: ${d.h2h_tot||'–'}</span>
+        <span class="tag" style="background:#161b22;color:#388bfd">Esta sup: ${d.h2h_sup||'–'}</span>
+      </div>
+      ${d.fisico&&d.fisico!=='ninguno'?`<div class="inj"><div class="inj-t">🏥 Estado físico</div><div class="inj-r">${d.fisico}</div></div>`:''}
+      <div class="atxt">${d.analisis||'–'}</div>
+      ${bestPick(d)}
+      <div class="psec">
+        <div class="pg">🎾 Resultado</div>
+        ${pk('🏆','Ganador',d.ganador)}${pk('➕','Handicap Sets',d.hsets)}${pk('📊','Total Sets',d.sets)}${pk('🎮','Ganador Set 1',d.set1)}
+        <div class="pg">📊 Games y Servicio</div>
+        ${pk('🔢','Total Games',d.games)}${pk('1️⃣','Games Set 1',d.g1s)}${pk('⚡',`Aces ${hn}`,d.aces)}${pk('❌','Dobles Faltas',d.df)}
+      </div>
+      <div class="risk" style="background:${rc}18;color:${rc};border:1px solid ${rc}33">Riesgo: ${d.riesgo||'MEDIO'}</div>
+      ${parlayBox(d.parlay_picks)}
+      <div class="disc">⚠ Solo orientativo. Juega responsablemente.</div>
+    </div>
+  </div>`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FÚTBOL PAGE
+// ─────────────────────────────────────────────────────────────────────────────
+function pageFUT(pg) {
+  const lgOpts = Object.entries(LG).map(([k,v]) => `<option value="${k}">${v.f} ${v.n}</option>`).join('');
+  pg.innerHTML = `
+  <div class="card">
+    <div class="card-hdr"><h2>⚽ Análisis Fútbol</h2><p>Corners · xG · BTTS · Tarjetas · Handicap · Forma</p></div>
+    <div class="card-body">
+      <div><div class="lbl">Liga</div><select class="sel" id="fl">${lgOpts}</select></div>
+      <div><div class="lbl">Equipo Local</div>
+        <input class="inp" id="fh" placeholder="ej: Manchester City" autocomplete="off"/></div>
+      <div><div class="lbl">Equipo Visitante</div>
+        <input class="inp" id="fa" placeholder="ej: Arsenal" autocomplete="off"/></div>
+      <div><div class="lbl">Lesionados / bajas (opcional)</div>
+        <input class="inp" id="fi" placeholder="ej: Haaland OUT, Salah PROB" autocomplete="off"/></div>
+      <button class="btn btn-green" id="fBtn" onclick="runFUT()">⚽ Analizar Partido</button>
+    </div>
+  </div>
+  <div id="fRes"></div>`;
+}
+
+async function runFUT() {
+  const h = v('fh'), a = v('fa'), lg = v('fl'), inj = v('fi');
+  if (!h || !a) { alert('Escribe ambos equipos'); return; }
+  const cfg = LG[lg] || LG.premier;
+  setLoading('fRes', `Analizando ${cfg.f} ${cfg.n}…<br><small>Corners · xG · BTTS · Tarjetas · Forma</small>`);
+  dis('fBtn', true);
+  const isLA = ['ligacol','ligaarg','brasileirao','ligamx','libertadores','mls'].includes(lg);
+
+  const prompt = `Eres el mejor analista de fútbol. Analiza este partido con datos REALES de SofaScore/FBref/Understat 2025-26.
+
+PARTIDO: ${h} vs ${a} — ${cfg.f} ${cfg.n} 2025-26 — ${dateStr()}
+${inj ? 'BAJAS: ' + inj : 'Indica bajas/lesionados importantes conocidos de ambos.'}
+PROMEDIOS DE LA LIGA: corners=${cfg.c}/p, tarjetas=${cfg.k}/p, goles=${cfg.g}/p
+${isLA ? 'LIGA LATAM: líneas corners más bajas, más tarjetas físicas' : ''}
+
+DATOS REALES necesarios:
+1. Corners ${h} como LOCAL: promedio últimos 10 partidos + rango mín-máx
+2. Corners ${a} como VISITANTE: promedio + rango
+3. xG de ${h} esta temporada (expected goals/partido)
+4. xG de ${a} esta temporada
+5. BTTS ${h}: cuántos de sus últimos 10 partidos terminaron con ambos anotando
+6. BTTS ${a}: cuántos de sus últimos 10 partidos terminaron con ambos anotando
+7. Forma ${h}: últimos 5-6 resultados con marcadores reales
+8. Forma ${a}: últimos 5-6 resultados con marcadores reales
+9. Posición y puntos en la tabla de cada equipo
+10. Tarjetas amarillas promedio/partido de cada equipo
+11. ¿Derby o rivalidad histórica?
+12. Bajas importantes confirmadas
+13. Motivación: ¿qué se juegan?
+
+CÁLCULO CORNERS (obligatorio):
+Suma esperada = corners_h_avg + corners_a_avg
+Si suma > ${cfg.c}+1.5 → Over ${cfg.c} con conf 83-88%
+Si suma > ${cfg.c}+2.5 → Over ${cfg.c} con conf 88-92%
+Si suma < ${cfg.c}-1.5 → Under con conf 83-88%
+Si suma ≈ ${cfg.c} (±1) → confianza máx 73%, no incluir en parlay
+
+CÁLCULO BTTS:
+Ambos marcaron 8/10+ Y xG>1.1 → conf 85-88%
+Ambos 7/10 Y xG>1.0 → conf 81-85%
+Alguno <6/10 → NO poner en parlay (<70%)
+
+GANADOR:
+Diferencia ≥8 posiciones + local + mejor forma → 83-87%
+Diferencia 5-7 posiciones → 78-83%
+Equilibrado → NO parlay (<73%)
+
+parlay_picks: SOLO picks conf ≥83%. Máximo 3. Si no hay → []
+
+Responde SOLO con JSON válido:
+{"ch_avg":5.2,"ch_range":"3-8","ca_avg":3.8,"ca_range":"2-6","csum":9.0,"xg_h":1.4,"xg_a":1.1,"btts_h":"7/10","btts_a":"6/10","pos_h":"3o 52pts","pos_a":"9o 33pts","tarj_h":2.1,"tarj_a":2.3,"derby":"No","bajas":"ninguno / lista","motiv":"descripción motivación","forma_h":"G2-1 P0-2 G3-0 E1-1 G1-0","forma_a":"P1-3 G2-0 E0-0 P1-2 G2-1","analisis":"análisis completo con datos reales","ganador":{"pick":"${h} gana","conf":74,"why":"${h} 6 posiciones arriba, forma G-G-G"},"dop":{"pick":"${h} o Empate","conf":81,"why":"local ventajoso"},"hcap":{"pick":"${h} -0.5","conf":71,"why":"favorito local"},"btts_pk":{"pick":"Sí BTTS","conf":74,"why":"${h} 7/10 ${a} 6/10 xG 1.4+1.1"},"goles":{"pick":"Over 2.5","conf":71,"why":"xG combinado real"},"mitad":{"pick":"${h} gana 1ª mitad","conf":64,"why":"estadística 1ª mitades"},"ct":{"pick":"Over ${cfg.c} corners","conf":76,"why":"${h} 5.2 + ${a} 3.8 = 9.0 vs línea ${cfg.c}"},"c1m":{"pick":"Over 4.5 corners 1ª mitad","conf":66,"why":"aprox 48% en primera mitad"},"ch_pk":{"pick":"Over 4.5 corners ${h}","conf":70,"why":"${h} promedia 5.2 como local"},"ca_pk":{"pick":"Under 4.5 corners ${a}","conf":68,"why":"${a} promedia 3.8 visitante"},"tarj":{"pick":"Over 3.5 tarjetas","conf":70,"why":"historial disciplinario"},"amar":{"pick":"Over 2.5 amarillas","conf":68,"why":"promedio real ambos"},"roja":{"pick":"No habrá roja","conf":65,"why":"no es derby tenso"},"parlay_picks":[],"mejor":"descripción del pick con mayor ventaja","riesgo":"BAJO"}`;
+
+  try {
+    const raw = await callGroq(prompt, 2500);
+    const d   = parseJSON(raw);
+    if (!d) throw new Error('La IA no respondió correctamente. Intenta de nuevo.');
+    fillParlay(d, 'fut');
+    renderFUT(d, h, a, cfg);
+  } catch(e) { setErr('fRes', e.message); }
+  dis('fBtn', false);
+}
+
+function renderFUT(d, h, a, cfg) {
+  const hn = lastWord(h), an = lastWord(a);
+  const rc = riskColor(d.riesgo);
+  const se = parseFloat(d.csum || 0);
+  const diff = (se - cfg.c).toFixed(1);
+  const dc = se > cfg.c+1 ? '#3fb950' : se < cfg.c-1 ? '#f85149' : '#e3b341';
+  set('fRes', `
+  <div class="card">
+    <div class="card-hdr"><h2>⚽ ${h} vs ${a}</h2><p style="color:#3fb950">${cfg.f} ${cfg.n} 2025-26</p></div>
+    <div class="card-body">
+      <div class="sg">
+        <div class="sb"><h3>⚽ ${hn}</h3>
+          ${sr('Posición', d.pos_h, 'b')}
+          ${sr('Corners/g', `${d.ch_avg||'–'} (${d.ch_range||'–'})`, 'g')}
+          ${sr('xG/g', d.xg_h, +d.xg_h>1.3?'g':+d.xg_h>0.9?'a':'r')}
+          ${sr('BTTS', d.btts_h)}${sr('Tarj/g', d.tarj_h)}</div>
+        <div class="sb"><h3>⚽ ${an}</h3>
+          ${sr('Posición', d.pos_a, 'b')}
+          ${sr('Corners/g', `${d.ca_avg||'–'} (${d.ca_range||'–'})`, 'g')}
+          ${sr('xG/g', d.xg_a, +d.xg_a>1.3?'g':+d.xg_a>0.9?'a':'r')}
+          ${sr('BTTS', d.btts_a)}${sr('Tarj/g', d.tarj_a)}</div>
+      </div>
+      ${se>0 ? `<div class="cbox" style="border-color:${dc}44">
+        <div class="cbox-t" style="color:${dc}">🚩 Análisis Corners</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <span style="font-size:12px;color:var(--mt2)">${hn} ${d.ch_avg||'–'} + ${an} ${d.ca_avg||'–'}</span>
+          <span style="font-size:22px;font-weight:700;color:${dc}">${se}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between">
+          <span style="font-size:11px;color:var(--mt)">Línea liga: ${cfg.c} · Dif: <b style="color:${dc}">${+diff>0?'+':''}${diff}</b></span>
+          <span style="font-size:12px;font-weight:700;color:${dc}">${se>cfg.c+1?'✅ OVER tiene valor':se<cfg.c-1?'✅ UNDER tiene valor':'⚠️ Sin ventaja'}</span>
+        </div>
+      </div>` : ''}
+      ${d.forma_h||d.forma_a ? `<div class="fbox">
+        <div class="fbox-t">📋 Forma Reciente</div>
+        ${d.forma_h?`<div class="frow"><span>${hn}: </span><b>${d.forma_h}</b></div>`:''}
+        ${d.forma_a?`<div class="frow"><span>${an}: </span><b>${d.forma_a}</b></div>`:''}
+      </div>` : ''}
+      ${d.bajas&&d.bajas!=='ninguno'?`<div class="inj"><div class="inj-t">🏥 Bajas</div><div class="inj-r">${d.bajas}</div></div>`:''}
+      <div class="tag-row">
+        ${d.derby&&d.derby!=='No'?`<span class="tag" style="background:rgba(248,81,73,.12);color:#ffa198">🔥 ${d.derby}</span>`:''}
+        ${d.motiv?`<span class="tag" style="background:#16200e;color:#e3b341">🎯 ${d.motiv}</span>`:''}
+      </div>
+      <div class="atxt">${d.analisis||'–'}</div>
+      ${bestPick(d)}
+      <div class="psec">
+        <div class="pg">⚽ Resultado</div>
+        ${pk('🏆','Ganador',d.ganador)}${pk('🔄','Doble Oport.',d.dop)}${pk('➕','Handicap',d.hcap)}
+        ${pk('⚽','BTTS (Ambos Anotan)',d.btts_pk)}${pk('📊','Total Goles',d.goles)}${pk('⏱️','Ganador 1ª Mitad',d.mitad)}
+        <div class="pg">🚩 Corners</div>
+        ${pk('🚩','Total Corners',d.ct)}${pk('⏱️','Corners 1ª Mitad',d.c1m)}
+        ${pk('🏠',`Corners ${hn}`,d.ch_pk)}${pk('✈️',`Corners ${an}`,d.ca_pk)}
+        <div class="pg">🟨 Tarjetas</div>
+        ${pk('🟨','Total Tarjetas',d.tarj)}${pk('🟡','Amarillas',d.amar)}${pk('🟥','Tarjeta Roja',d.roja)}
+      </div>
+      <div class="risk" style="background:${rc}18;color:${rc};border:1px solid ${rc}33">Riesgo: ${d.riesgo||'MEDIO'}</div>
+      ${parlayBox(d.parlay_picks)}
+      <div class="disc">⚠ Solo orientativo. Juega responsablemente.</div>
+    </div>
+  </div>`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BÉISBOL PAGE
+// ─────────────────────────────────────────────────────────────────────────────
+function pageMLB(pg) {
+  pg.innerHTML = `
+  <div class="card">
+    <div class="card-hdr"><h2>⚾ Análisis Béisbol</h2><p>MLB · ERA · AVG · OBP · Slugging · Bullpen · Carrera de carreras</p></div>
+    <div class="card-body">
+      <div><div class="lbl">Liga</div>
+        <select class="sel" id="ml">
+          <option value="mlb">🇺🇸 MLB</option>
+          <option value="nl">🇺🇸 MLB Liga Nacional</option>
+          <option value="al">🇺🇸 MLB Liga Americana</option>
+          <option value="lidom">🇩🇴 LIDOM (República Dominicana)</option>
+          <option value="lvbp">🇻🇪 LVBP (Venezuela)</option>
+          <option value="lmp">🇲🇽 LMP (México)</option>
+        </select></div>
+      <div><div class="lbl">Equipo Local</div>
+        <input class="inp" id="mh" placeholder="ej: New York Yankees" autocomplete="off"/></div>
+      <div><div class="lbl">Equipo Visitante</div>
+        <input class="inp" id="ma" placeholder="ej: Los Angeles Dodgers" autocomplete="off"/></div>
+      <div><div class="lbl">Pitcher abridor Local (si sabes)</div>
+        <input class="inp" id="mp1" placeholder="ej: Gerrit Cole" autocomplete="off"/></div>
+      <div><div class="lbl">Pitcher abridor Visitante (si sabes)</div>
+        <input class="inp" id="mp2" placeholder="ej: Shohei Ohtani" autocomplete="off"/></div>
+      <div><div class="lbl">Bajas / DL (opcional)</div>
+        <input class="inp" id="mi" placeholder="ej: Judge IL, Trout OUT" autocomplete="off"/></div>
+      <button class="btn btn-green" id="mBtn" onclick="runMLB()">⚾ Analizar Partido</button>
+    </div>
+  </div>
+  <div id="mRes"></div>`;
+}
+
+async function runMLB() {
+  const h = v('mh'), a = v('ma'), lg = v('ml'), p1 = v('mp1'), p2 = v('mp2'), inj = v('mi');
+  if (!h || !a) { alert('Escribe ambos equipos'); return; }
+  const lgNames = {mlb:'MLB 2026',nl:'MLB Liga Nacional 2026',al:'MLB Liga Americana 2026',lidom:'LIDOM 2025-26',lvbp:'LVBP 2025-26',lmp:'LMP 2025-26'};
+  setLoading('mRes', `Analizando ${lgNames[lg]||'MLB'}…<br><small>ERA · Pitchers · Bullpen · Batting · Carrera</small>`);
+  dis('mBtn', true);
+
+  const prompt = `Eres el mejor analista de béisbol. Analiza este partido REAL con datos reales ${lgNames[lg]||'MLB 2026'}.
+
+PARTIDO: ${h} vs ${a} — ${lgNames[lg]||'MLB 2026'} — ${dateStr()}
+${p1?'PITCHER LOCAL: '+p1:'Indica el pitcher abridor probable del equipo local.'}
+${p2?'PITCHER VISITANTE: '+p2:'Indica el pitcher abridor probable del equipo visitante.'}
+${inj?'BAJAS/DL: '+inj:'Indica jugadores en IL/DL confirmados de ambos equipos.'}
+
+ESTADÍSTICAS REALES necesarias:
+PITCHERS ABRIDORES:
+• ERA de cada pitcher (earned run average 2025)
+• WHIP (walks+hits/innings pitched)
+• Innings promedio lanzados por salida
+• K/9 (ponches por 9 innings)
+• Récord W-L del pitcher en 2025
+• Desempeño últimas 3-4 salidas
+
+EQUIPOS OFENSIVOS:
+• AVG (promedio de bateo del equipo)
+• OBP (on-base percentage)  
+• SLG (slugging percentage)
+• OPS (on-base + slugging)
+• Runs/game promedio (carreras por partido)
+• HR/game promedio
+• Forma reciente (últimos 7 partidos W-L con carreras)
+
+BULLPEN:
+• ERA del bullpen de cada equipo
+• ¿Está el bullpen descansado o usado ayer?
+
+CONTEXTO:
+• Récord actual de cada equipo W-L
+• Posición en la división
+• ¿Estadio con factor de jonrones (run-friendly)?
+• Viento y temperatura si afecta (mencionar)
+• Línea de carreras (total) estimada
+
+CONFIANZA:
+Moneyline ganador: pitcher claramente mejor ERA + ofensiva superior + en casa → 78-84%
+Carrera Over: líneas altas + pitchers ERA >4.5 + estadio amigable → 80-85%
+Carrera Under: dos aces ERA <2.5 + defensas sólidas → 82-87%
+F5 (primeras 5 innings) Over/Under: base en ERA pitchers abridores
+Primera carrera del partido: equipo que batea primero con mejor OBP → 68-73%
+
+parlay_picks: SOLO picks conf ≥82%. Máximo 3. Si no hay → []
+
+Responde SOLO con JSON válido:
+{"pitcher_h":"${p1||'por confirmar'}","pitcher_a":"${p2||'por confirmar'}","era_h":0.00,"era_a":0.00,"whip_h":0.00,"whip_a":0.00,"k9_h":0.0,"k9_a":0.0,"rec_p_h":"W-L pitcher","rec_p_a":"W-L pitcher","avg_h":".XXX","avg_a":".XXX","obp_h":".XXX","obp_a":".XXX","slg_h":".XXX","slg_a":".XXX","ops_h":".XXX","ops_a":".XXX","runs_h":0.0,"runs_a":0.0,"hr_h":0.0,"hr_a":0.0,"bull_era_h":0.00,"bull_era_a":0.00,"rec_h":"W-L equipo","rec_a":"W-L equipo","forma_h":"G5-3 G4-2 P1-7 G6-4 G3-1","forma_a":"P2-5 G8-3 G4-1 P0-4 G5-3","bajas":"ninguno / lista","estadio_info":"info del estadio y condiciones","linea_total":0.0,"analisis":"análisis completo con datos reales pitchers y ofensivas","ganador":{"pick":"${h} gana","conf":72,"why":"mejor pitcher ERA X.XX vs X.XX"},"ml_visit":{"pick":"${a} gana","conf":68,"why":"análisis alternativo"},"carrera_t":{"pick":"Over X.5 carreras","conf":74,"why":"ERA combinado X.XX, runs/g X.X+X.X"},"carrera_u":{"pick":"Under X.5 carreras","conf":70,"why":"pitchers dominantes ERA<3.0"},"f5":{"pick":"Over/Under X.5 carreras F5","conf":72,"why":"ERA abridores y rendimiento reciente"},"primera_carrera":{"pick":"${h} anota primero","conf":68,"why":"mejor OBP y batea primero"},"parlay_picks":[],"mejor":"pick con mayor ventaja estadística real","riesgo":"BAJO"}`;
+
+  try {
+    const raw = await callGroq(prompt, 2200);
+    const d   = parseJSON(raw);
+    if (!d) throw new Error('La IA no respondió correctamente. Intenta de nuevo.');
+    fillParlay(d, 'mlb');
+    renderMLB(d, h, a, lgNames[lg]||'MLB');
+  } catch(e) { setErr('mRes', e.message); }
+  dis('mBtn', false);
+}
+
+function renderMLB(d, h, a, lgName) {
+  const hn = lastWord(h), an = lastWord(a);
+  const rc = riskColor(d.riesgo);
+  set('mRes', `
+  <div class="card">
+    <div class="card-hdr"><h2>⚾ ${h} vs ${a}</h2><p style="color:#f85149">${lgName}</p></div>
+    <div class="card-body">
+      <!-- PITCHERS -->
+      <div class="sg">
+        <div class="sb"><h3>⚾ ${d.pitcher_h||hn+' SP'}</h3>
+          ${sr('ERA', d.era_h, +d.era_h<3?'g':+d.era_h<4.5?'a':'r')}
+          ${sr('WHIP', d.whip_h, +d.whip_h<1.2?'g':+d.whip_h<1.4?'a':'r')}
+          ${sr('K/9', d.k9_h, 'a')}${sr('Récord 2025', d.rec_p_h)}
+          <div style="margin-top:4px">${sr('Bullpen ERA', d.bull_era_h)}</div></div>
+        <div class="sb"><h3>⚾ ${d.pitcher_a||an+' SP'}</h3>
+          ${sr('ERA', d.era_a, +d.era_a<3?'g':+d.era_a<4.5?'a':'r')}
+          ${sr('WHIP', d.whip_a, +d.whip_a<1.2?'g':+d.whip_a<1.4?'a':'r')}
+          ${sr('K/9', d.k9_a, 'a')}${sr('Récord 2025', d.rec_p_a)}
+          <div style="margin-top:4px">${sr('Bullpen ERA', d.bull_era_a)}</div></div>
+      </div>
+      <!-- BATTING -->
+      <div class="sg">
+        <div class="sb"><h3>🏏 Bateo ${hn}</h3>
+          ${sr('AVG', d.avg_h, 'a')}${sr('OBP', d.obp_h, 'a')}${sr('SLG', d.slg_h, 'a')}${sr('OPS', d.ops_h, 'a')}
+          ${sr('Runs/g', d.runs_h, 'g')}${sr('HR/g', d.hr_h)}</div>
+        <div class="sb"><h3>🏏 Bateo ${an}</h3>
+          ${sr('AVG', d.avg_a, 'a')}${sr('OBP', d.obp_a, 'a')}${sr('SLG', d.slg_a, 'a')}${sr('OPS', d.ops_a, 'a')}
+          ${sr('Runs/g', d.runs_a, 'g')}${sr('HR/g', d.hr_a)}</div>
+      </div>
+      <!-- FORMA -->
+      ${d.forma_h||d.forma_a ? `<div class="fbox">
+        <div class="fbox-t">📋 Forma Reciente</div>
+        ${d.forma_h?`<div class="frow"><span>${hn}: </span><b>${d.forma_h}</b></div>`:''}
+        ${d.forma_a?`<div class="frow"><span>${an}: </span><b>${d.forma_a}</b></div>`:''}
+      </div>` : ''}
+      ${d.bajas&&d.bajas!=='ninguno'?`<div class="inj"><div class="inj-t">🏥 IL / Bajas</div><div class="inj-r">${d.bajas}</div></div>`:''}
+      <div class="tag-row">
+        ${d.rec_h?`<span class="tag" style="background:#161b22;color:#388bfd">⚾ ${hn}: ${d.rec_h}</span>`:''}
+        ${d.rec_a?`<span class="tag" style="background:#161b22;color:#388bfd">⚾ ${an}: ${d.rec_a}</span>`:''}
+        ${d.linea_total?`<span class="tag" style="background:#161b22;color:#8b949e">Línea total: ${d.linea_total}</span>`:''}
+      </div>
+      ${d.estadio_info?`<div style="font-size:11px;color:var(--mt);background:var(--bg3);border-radius:8px;padding:9px 11px">🏟 ${d.estadio_info}</div>`:''}
+      <div class="atxt">${d.analisis||'–'}</div>
+      ${bestPick(d)}
+      <div class="psec">
+        <div class="pg">⚾ Ganador partido</div>
+        ${pk('🏆',`Gana ${hn}`,d.ganador)}${pk('🏆',`Gana ${an}`,d.ml_visit)}
+        <div class="pg">🎯 Carreras (Totales)</div>
+        ${pk('📊','Over carreras totales',d.carrera_t)}${pk('📊','Under carreras totales',d.carrera_u)}
+        ${pk('⏱️','Primeras 5 innings (F5)',d.f5)}
+        <div class="pg">🔮 Props especiales</div>
+        ${pk('1️⃣','Primera carrera del partido',d.primera_carrera)}
+      </div>
+      <div class="risk" style="background:${rc}18;color:${rc};border:1px solid ${rc}33">Riesgo: ${d.riesgo||'MEDIO'}</div>
+      ${parlayBox(d.parlay_picks)}
+      <div class="disc">⚠ Solo orientativo. Juega responsablemente.</div>
+    </div>
+  </div>`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MEGA PARLAY PAGE
+// ─────────────────────────────────────────────────────────────────────────────
+function pagePAR(pg) {
+  pg.innerHTML = `
+  <!-- HERO HEADER -->
+  <div style="background:linear-gradient(135deg,#0d1f0d,#0a160a);border:2px solid #238636;border-radius:14px;padding:18px;text-align:center;">
+    <div style="font-size:32px;margin-bottom:6px">🎰</div>
+    <div style="font-size:20px;font-weight:700;color:#e6edf3;margin-bottom:4px">Mega Parlay del Día</div>
+    <div style="font-size:12px;color:#56d364">Selecciona deportes · elige picks · IA genera el mejor parlay variado</div>
+  </div>
+
+  <!-- PASO 1: DEPORTES -->
+  <div class="card">
+    <div class="card-hdr"><h2>1️⃣ ¿Qué deportes incluir?</h2><p>Toca para activar/desactivar · mínimo 1</p></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="sport-big-btn on" data-s="nba" onclick="togS(this)">
+          <span style="font-size:28px">🏀</span><br>
+          <span style="font-size:13px;font-weight:700">NBA</span><br>
+          <span style="font-size:10px;opacity:.7">Baloncesto</span>
+        </button>
+        <button class="sport-big-btn on" data-s="ten" onclick="togS(this)">
+          <span style="font-size:28px">🎾</span><br>
+          <span style="font-size:13px;font-weight:700">Tennis</span><br>
+          <span style="font-size:10px;opacity:.7">ATP · WTA · GS</span>
+        </button>
+        <button class="sport-big-btn on" data-s="fut" onclick="togS(this)">
+          <span style="font-size:28px">⚽</span><br>
+          <span style="font-size:13px;font-weight:700">Fútbol</span><br>
+          <span style="font-size:10px;opacity:.7">14 ligas</span>
+        </button>
+        <button class="sport-big-btn on" data-s="mlb" onclick="togS(this)">
+          <span style="font-size:28px">⚾</span><br>
+          <span style="font-size:13px;font-weight:700">Béisbol</span><br>
+          <span style="font-size:10px;opacity:.7">MLB · LIDOM · LVBP</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 2: CANTIDAD -->
+  <div class="card">
+    <div class="card-hdr"><h2>2️⃣ ¿Cuántos picks?</h2></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+        <button class="cnt-big-btn" data-n="3" onclick="setN(this)"><span style="font-size:20px;font-weight:800">3</span><br><span style="font-size:10px">picks</span></button>
+        <button class="cnt-big-btn" data-n="4" onclick="setN(this)"><span style="font-size:20px;font-weight:800">4</span><br><span style="font-size:10px">picks</span></button>
+        <button class="cnt-big-btn on" data-n="6" onclick="setN(this)"><span style="font-size:20px;font-weight:800">6</span><br><span style="font-size:10px">picks</span></button>
+        <button class="cnt-big-btn" data-n="8" onclick="setN(this)"><span style="font-size:20px;font-weight:800">8</span><br><span style="font-size:10px">picks</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 3: PARTIDOS -->
+  <div class="card">
+    <div class="card-hdr"><h2>3️⃣ Partidos de hoy</h2><p>Escribe los que quieras incluir (deja vacío si no hay de ese deporte)</p></div>
+    <div class="card-body">
+      <div id="parFields"></div>
+      <button class="btn btn-green" id="pBtn" onclick="runPAR()" style="margin-top:4px">⚡ Generar Mega Parlay Variado</button>
+    </div>
+  </div>
+
+  <div id="pRes"></div>`;
+
+  updateParFields();
+}
+
+function updateParFields(){
+  const el = document.getElementById('parFields');
+  if(!el) return;
+  const show = [...parlSports];
+  let html = '';
+  if(show.includes('nba')) html += `<div style="margin-bottom:10px"><div class="lbl">🏀 NBA — partidos de hoy</div><textarea class="txta" id="pnba" rows="2" placeholder="Thunder vs Pacers&#10;Knicks vs Celtics"></textarea></div>`;
+  if(show.includes('ten')) html += `<div style="margin-bottom:10px"><div class="lbl">🎾 Tennis — partidos de hoy</div><textarea class="txta" id="pten" rows="2" placeholder="Sinner vs Alcaraz (Monte Carlo)&#10;Zverev vs Ruud"></textarea></div>`;
+  if(show.includes('fut')) html += `<div style="margin-bottom:10px"><div class="lbl">⚽ Fútbol — con la liga entre corchetes</div><textarea class="txta" id="pfut" rows="3" placeholder="[Premier] Arsenal vs Chelsea&#10;[Colombia] Millonarios vs América&#10;[Champions] PSG vs Bayern"></textarea></div>`;
+  if(show.includes('mlb')) html += `<div style="margin-bottom:10px"><div class="lbl">⚾ Béisbol — partidos de hoy</div><textarea class="txta" id="pmlb" rows="2" placeholder="Yankees vs Dodgers (Cole vs Glasnow)&#10;Mets vs Cubs"></textarea></div>`;
+  el.innerHTML = html;
+}
+
+function togS(btn) {
+  const s = btn.dataset.s;
+  if (parlSports.has(s)) {
+    if (parlSports.size > 1) { parlSports.delete(s); btn.classList.remove('on'); }
+  } else { parlSports.add(s); btn.classList.add('on'); }
+  updateParFields();
+}
+function setN(btn) {
+  parlN = parseInt(btn.dataset.n);
+  document.querySelectorAll('.cnb,.cnt-big-btn').forEach(b => b.classList.toggle('on', b.dataset.n == parlN));
+}
+
+async function runPAR() {
+  const nba = v('pnba'), ten = v('pten'), fut = v('pfut'), mlb = v('pmlb');
+  if (!nba && !ten && !fut && !mlb) { alert('Escribe al menos un partido'); return; }
+  setLoading('pRes', `Generando Mega Parlay ${parlN} picks…<br><small>Analizando todos los partidos con estadísticas reales</small>`);
+  dis('pBtn', true);
+  const sports = [...parlSports].map(s=>({nba:'NBA',ten:'Tennis',fut:'Fútbol',mlb:'Béisbol'}[s]||s)).join(', ');
+
+  const prompt = `Eres el mejor analista de apuestas deportivas del mundo. Genera el MEJOR parlay de hoy con ${parlN} picks.
+
+FECHA: ${dateStr()}
+DEPORTES A INCLUIR: ${sports}
+
+PARTIDOS DE HOY:
+${nba?'🏀 NBA:\n'+nba:''}
+${ten?'🎾 TENNIS:\n'+ten:''}
+${fut?'⚽ FÚTBOL:\n'+fut:''}
+${mlb?'⚾ BÉISBOL:\n'+mlb:''}
+
+CRITERIOS ESTRICTOS (aplica exactamente):
+
+⚽ FÚTBOL:
+• Corners Over: local >6/g + visitante concede >4/g = suma >10 → 84-89%
+• Ligas LATAM (Colombia,Argentina,Brasil,México): suma >9.5 → 83-87%
+• BTTS Sí: ambos marcaron 70%+ últimos 10 Y xG>1.0 → 82-87%
+• Doble oportunidad: 6+ posiciones diferencia + mejor forma → 81-85%
+• Tarjetas Over 3.5: derby regional O ambos >4.5/p → 79-83%
+
+🏀 NBA:
+• Total Over: pace >100 + ambos >110pts/g → 83-88%
+• Total Under: defensas top defRtg<107 + pace <97 → 82-87%
+• Ganador: NetRtg diferencia >8 → 85-90%
+• Rebotes Over: usa promedio real REB/g ±1.5 → 75-80%
+
+🎾 TENNIS:
+• Ganador: Top10 vs Top50+ → 86-91%
+• Ganador: Top20 vs Top60+ → 82-87%
+• Handicap sets: mismo criterio −5% → 77-86%
+
+⚾ BÉISBOL:
+• Total Under: dos aces ERA<2.8 + bullpen sólido → 80-85%
+• Total Over: ERA combinado >8.5 + estadio run-friendly → 78-83%
+• F5 Under: abridor dominante ERA<2.5 → 78-83%
+• Moneyline visitante: ERA visitante +1.5 mejor que local + OPS superior → 76-81%
+
+GENERA EXACTAMENTE ${parlN} picks variados entre los deportes seleccionados.
+Cada razón DEBE tener un número estadístico real (ej: "ERA 2.34", "ranking #7 ATP", "pace 101.2").
+
+JSON sin texto adicional:
+{"fecha":"${dateStr()}","conf_avg":"XX%","picks":[{"deporte":"NBA/Tennis/Fútbol/Béisbol","liga":"liga con emoji","partido":"Equipo A vs Equipo B","mercado":"nombre del mercado","pick":"pick exacto con número","conf":87,"razon":"estadística real con número concreto"}],"estrategia":"por qué esta combinación tiene valor real","advertencia":"principal riesgo"}`;
+
+  try {
+    const raw = await callGroq(prompt, 2500);
+    const d   = parseJSON(raw);
+    if (!d || !d.picks) throw new Error('No se pudo generar el parlay. Intenta de nuevo.');
+    renderPAR(d);
+  } catch(e) { setErr('pRes', e.message); }
+  dis('pBtn', false);
+}
+
+function renderPAR(data) {
+  const picks = data.picks || [];
+  if (!picks.length) { set('pRes', '<div class="nop">No hay picks hoy.</div>'); return; }
+  const cuota = picks.reduce((a,p) => a * (1/((p.conf||80)/100)), 1).toFixed(2);
+  const avg   = (picks.reduce((a,p) => a+(p.conf||80), 0) / picks.length).toFixed(0);
+  const ec    = +avg>=87?'#3fb950':+avg>=82?'#56d364':'#e3b341';
+  const si    = {NBA:'🏀',Tennis:'🎾','Fútbol':'⚽','Béisbol':'⚾'};
+  const sc    = {NBA:'#f0883e',Tennis:'#a371f7','Fútbol':'#3fb950','Béisbol':'#f85149'};
+
+  const rows = picks.map((p,i) => {
+    const c = p.conf||80, cc = c>=87?'#3fb950':c>=82?'#56d364':'#e3b341';
+    return `<div style="background:rgba(13,31,13,.5);border:1px solid #1e3020;border-radius:10px;padding:12px;margin-bottom:8px;">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+        <span style="width:22px;height:22px;border-radius:50%;background:#238636;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</span>
+        <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:${sc[p.deporte]||'#8b949e'}">${si[p.deporte]||'🏆'} ${p.deporte||''} · ${p.liga||''}</span>
+        <span style="font-size:11px;color:#8b949e;margin-left:auto;text-align:right;line-height:1.3;max-width:140px">${p.partido||''}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:11px;font-weight:600;color:#8b949e">${p.mercado||''}</span>
+        <span style="font-size:14px;font-weight:700;color:${cc}">${c}%</span>
+      </div>
+      <div style="font-size:14px;font-weight:600;color:#e6edf3;margin-top:3px">${p.pick||''}</div>
+      <div style="font-size:12px;color:#56d364;margin-top:3px;line-height:1.4">${p.razon||''}</div>
+    </div>`;
+  }).join('');
+
+  const amounts = [10,25,50,100,200];
+  const gains = amounts.map(amt => `<div class="pg2"><div class="pg2-l">$${amt}</div><div class="pg2-a">$${(amt*parseFloat(cuota)).toFixed(0)}</div></div>`).join('');
+
+  set('pRes', `
+  <div style="background:linear-gradient(135deg,#0d1f0d,#111a0f);border:2px solid #238636;border-radius:12px;padding:16px;">
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-size:26px;margin-bottom:4px">🎰</div>
+      <div style="font-size:18px;font-weight:700;color:#e6edf3">MEGA PARLAY ${picks.length} PICKS</div>
+      <span style="display:inline-block;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:600;background:${ec}22;color:${ec};border:1px solid ${ec}44;margin-top:5px">~${avg}% confianza · ${data.conf_avg||''}</span>
+      <div style="font-size:26px;font-weight:700;color:#e3b341;margin-top:6px">${cuota}x</div>
+      <div style="font-size:10px;color:#8b949e">Cuota combinada estimada</div>
+    </div>
+    ${rows}
+    ${data.estrategia?`<div style="background:rgba(13,31,13,.4);border-radius:8px;padding:12px;margin-top:6px"><div style="font-size:10px;color:#3fb950;font-weight:700;text-transform:uppercase;margin-bottom:4px">💡 Estrategia</div><div style="font-size:12px;color:#56d364;line-height:1.5">${data.estrategia}</div></div>`:''}
+    ${data.advertencia?`<div style="background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.25);border-radius:8px;padding:10px;margin-top:6px;font-size:12px;color:#ffa198">⚠ ${data.advertencia}</div>`:''}
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:12px">${gains}</div>
+    <div style="font-size:11px;color:#1a7f37;text-align:center;margin-top:10px">Criterios estadísticos estrictos · Solo ventaja real</div>
+  </div>
+  <div class="disc">⚠ Solo orientativo. Apuesta solo lo que puedas perder.</div>`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CONFIG PAGE
+// ─────────────────────────────────────────────────────────────────────────────
+function pageCFG(pg) {
+  const cur = getKey(); const masked = cur.slice(0,14)+'...'+cur.slice(-6);
+  pg.innerHTML = `
+  <div class="card">
+    <div class="card-hdr"><h2>⚙️ Configuración</h2></div>
+    <div class="card-body">
+      <div class="lbl">Key activa:</div>
+      <div style="font-size:11px;color:#8b949e;font-family:monospace;background:var(--bg3);padding:8px 10px;border-radius:8px;word-break:break-all">${masked}</div>
+      <div class="lbl" style="margin-top:4px">Nueva Groq API Key:</div>
+      <div class="cfg-info" style="margin-bottom:6px">
+        1. Ve a <b style="color:#3fb950">console.groq.com</b><br>
+        2. Inicia sesión (es gratis)<br>
+        3. Sidebar → API Keys → Create API Key<br>
+        4. Copia la key que empieza con <b>gsk_</b>
+      </div>
+      <input class="inp" id="cfgK" placeholder="Pega aquí tu nueva gsk_..." type="text" autocomplete="off" spellcheck="false" style="font-family:monospace;font-size:13px"/>
+      <button class="btn btn-green" onclick="doSaveKey()">💾 Guardar Nueva Key</button>
+      <div id="keyMsg"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><h2>🔍 Verificar conexión</h2></div>
+    <div class="card-body">
+      <div id="apiSt" style="font-size:12px;color:#8b949e">Toca para verificar...</div>
+      <button class="btn btn-dark" onclick="doTestKey()">Verificar Key Groq</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><h2>📊 Estadísticas por deporte</h2></div>
+    <div class="card-body">
+      <div class="cfg-info">
+<b style="color:#f0883e">🏀 NBA:</b> Record, PTS/g, REB/g, AST/g, Pace, NetRtg, OffRtg, DefRtg, Forma, B2B, Lesionados, H2H<br><br>
+<b style="color:#a371f7">🎾 Tennis:</b> Ranking ATP/WTA, H2H total y por superficie, % 1er servicio, Aces, Dobles faltas, Títulos en superficie, Estado físico<br><br>
+<b style="color:#3fb950">⚽ Fútbol:</b> Corners/g (con rango), xG, BTTS, Posición tabla, Tarjetas/g, Forma con marcadores, Lesionados, Derby, Motivación<br><br>
+<b style="color:#f85149">⚾ Béisbol:</b> ERA pitcher, WHIP, K/9, AVG/OBP/SLG/OPS equipo, Runs/g, Bullpen ERA, F5, Bajas IL, Estadio<br><br>
+<b style="color:#e3b341">Criterios 85%+:</b><br>
+• Corners Over: suma ≥ línea + 1.5<br>
+• BTTS: ambos 70%+ últimos 10 Y xG>1.0<br>
+• NBA total: pace>100 + ambos >110pts/g<br>
+• Ganador NBA: NetRtg diff >8<br>
+• Tennis: Top20 vs Top60+<br>
+• Baseball Under: ERA combinado <5.5
+      </div>
+    </div>
+  </div>`;
+}
+
+function doSaveKey() {
+  const v2 = document.getElementById('cfgK').value.trim();
+  const msg = document.getElementById('keyMsg');
+  if (!v2) { msg.innerHTML = `<div style="color:#ffa198;font-size:12px;margin-top:4px">⚠️ Escribe una key primero</div>`; return; }
+  if (!v2.startsWith('gsk_')) { msg.innerHTML = `<div style="color:#ffa198;font-size:12px;margin-top:4px">⚠️ La key debe comenzar con gsk_</div>`; return; }
+  setKey(v2);
+  document.getElementById('cfgK').value = '';
+  msg.innerHTML = `<div style="color:#3fb950;font-size:12px;margin-top:4px">✅ Key guardada correctamente</div>`;
+  setTimeout(() => pageCFG(document.getElementById('page')), 1500);
+}
+
+async function doTestKey() {
+  const el = document.getElementById('apiSt');
+  el.textContent = 'Verificando...';
+  try {
+    const r = await fetch(GROQ_URL, {method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+getKey()},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:5,messages:[{role:'user',content:'hi'}]})});
+    const d = await r.json();
+    el.innerHTML = r.ok ? '<span style="color:#3fb950">✅ Key válida — Groq conectado</span>' : `<span style="color:#ffa198">❌ Key inválida: ${d.error?.message||'error'}</span>`;
+  } catch(e) { el.innerHTML = `<span style="color:#ffa198">❌ Sin conexión: ${e.message}</span>`; }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SHARED HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+async function callGroq(prompt, maxT = 2000) {
+  const ctrl  = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 35000);
+  try {
+    const r = await fetch(GROQ_URL, {
+      method:'POST', signal:ctrl.signal,
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+getKey()},
+      body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:maxT,temperature:0.15,messages:[
+        {role:'system',content:'Eres un analista experto de apuestas deportivas. Responde ÚNICAMENTE con JSON válido, sin texto adicional, sin markdown, sin comentarios. Empieza directamente con {'},
+        {role:'user',content:prompt}
+      ]})
+    });
+    clearTimeout(timer);
+    if (!r.ok) {
+      const e = await r.json().catch(()=>({})); const msg = e.error?.message||'';
+      if (r.status===401||msg.includes('key')||msg.includes('auth'))
+        throw new Error('Groq Key inválida o expirada → Ve a ⚙️ Config y actualiza tu key');
+      if (r.status===429) {
+        rotateKey();
+        throw new Error('Límite alcanzado en esta key. Se rotó a otra key automáticamente — intenta de nuevo ahora.');
+      }
+      throw new Error(msg || 'Error HTTP '+r.status);
+    }
+    const d = await r.json();
+    return d.choices?.[0]?.message?.content || '';
+  } catch(e) {
+    clearTimeout(timer);
+    if (e.name==='AbortError') throw new Error('La IA tardó demasiado. Intenta de nuevo.');
+    throw e;
+  }
+}
+
+function parseJSON(txt) {
+  const c = txt.replace(/```json|```/g,'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').trim();
+  try { return JSON.parse(c); } catch {}
+  const m = c.match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  try { return JSON.parse(m[0]); } catch {}
+  try {
+    let s=m[0],dep=0;
+    for(const ch of s){if(ch==='{')dep++;else if(ch==='}')dep--;}
+    while(dep>0){s+='}}';dep--;}
+    return JSON.parse(s);
+  } catch { return null; }
+}
+
+function fillParlay(d, sport) {
+  if (d.parlay_picks && d.parlay_picks.length > 0) return;
+  const fieldMap = {
+    nba:['ganador','total','reb_h','reb_a','dop','q1'],
+    ten:['ganador','hsets','sets','games','set1'],
+    fut:['ganador','dop','hcap','btts_pk','ct','goles','tarj'],
+    mlb:['ganador','ml_visit','carrera_t','carrera_u','f5','primera_carrera'],
+  };
+  const hi = [];
+  (fieldMap[sport]||[]).forEach(f => {
+    if (d[f] && (d[f].conf||d[f].confianza||0) >= 82)
+      hi.push({mercado:f.toUpperCase(),pick:d[f].pick,confianza:d[f].conf||d[f].confianza,razon:d[f].why||d[f].razon||''});
+  });
+  hi.sort((a,b) => b.confianza - a.confianza);
+  d.parlay_picks = hi.slice(0,3);
+}
+
+function bestPick(d) {
+  const all = Object.values(d).filter(x=>x&&typeof x==='object'&&(x.conf||x.confianza));
+  const best = all.reduce((a,b)=>((b.conf||b.confianza||0)>(a.conf||a.confianza||0)?b:a),{conf:0});
+  const bc = best.conf || best.confianza || 0;
+  if (bc < 78) return '';
+  const clr = bc>=87?'#3fb950':bc>=82?'#56d364':'#e3b341';
+  const txt = d.mejor || best.pick || '–';
+  return `<div class="bpk" style="background:${clr}0d;border-color:${clr}44">
+    <div class="bpk-l" style="color:${clr}">⭐ Mejor pick del partido</div>
+    <div class="bpk-v">${txt}</div>
+    <div class="bpk-c" style="color:${clr}">${bc}%</div>
+  </div>`;
+}
+
+function pk(icon, label, d) {
+  if (!d) return '';
+  const c = d.conf||d.confianza||0;
+  const clr = c>=85?'#3fb950':c>=80?'#56d364':c>=70?'#e3b341':'#8b949e';
+  const cc  = c>=82?'hi':c>=70?'mi':'';
+  return `<div class="pc ${cc}"><div class="pt"><span class="pm">${icon} ${label}</span><span class="pp" style="color:${clr}">${c}%</span></div>
+    <div class="pv">${d.pick||'–'}</div><div class="pw">${d.why||d.razon||''}</div>
+    <div class="cb"><div class="cf" style="width:${Math.min(c,100)}%;background:${clr}"></div></div></div>`;
+}
+
+function parlayBox(picks) {
+  const pp = (picks||[]).filter(p=>p&&(p.confianza||p.conf||0)>=80).slice(0,3);
+  if (!pp.length) return `<div class="nop">🎰 Sin picks ≥80% en este partido.<br><small style="color:var(--mt);margin-top:4px;display:block">Partido equilibrado — no hay ventaja estadística clara.</small></div>`;
+  const cuota = pp.reduce((a,p)=>a*(1/((p.confianza||p.conf)/100)),1).toFixed(2);
+  const avg   = (pp.reduce((a,p)=>a+(p.confianza||p.conf),0)/pp.length).toFixed(0);
+  const g = [10,25,50,100].map(x=>`<div class="pg2"><div class="pg2-l">$${x}</div><div class="pg2-a">$${(x*+cuota).toFixed(0)}</div></div>`).join('');
+  const rows = pp.map(p=>`<div class="pr"><div class="pr-t"><span class="pr-m">${p.mercado||''}</span><span class="pr-p">${p.confianza||p.conf}%</span></div><div class="pr-v">${p.pick||''}</div><div class="pr-w">${p.razon||p.why||''}</div></div>`).join('');
+  return `<div class="pbox"><div class="pbox-t">PARLAY ${pp.length} PICKS · ~${avg}%</div><div class="pbox-s">Cuota ~${cuota}x · Solo ventaja estadística real</div><div class="prows">${rows}</div><div class="pgains">${g}</div><div class="pfoot">Criterios estadísticos estrictos · Juega responsablemente</div></div>`;
+}
+
+function sr(lbl, val, clr='') {
+  if (!val && val!==0) return '';
+  return `<div class="sr"><span class="sl">${lbl}</span><span class="sv ${clr}">${val}</span></div>`;
+}
+
+function riskColor(r) { return r==='BAJO'?'#3fb950':r==='ALTO'?'#f85149':'#e3b341'; }
+function lastWord(s) { return (s||'').split(' ').slice(-1)[0]; }
+function dateStr() { return new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
+function v(id) { const el=document.getElementById(id); return el?(el.value||'').trim():''; }
+function dis(id, b) { const el=document.getElementById(id); if(el) el.disabled=b; }
+function set(id, html) { const el=document.getElementById(id); if(el) el.innerHTML=html; }
+function setLoading(id, msg) { set(id,`<div class="ld"><div class="sp"></div><span>${msg}</span></div>`); }
+function setErr(id, msg) { set(id,`<div class="err">⚠️ ${msg}</div>`); }
+</script>
+</body>
+</html>
